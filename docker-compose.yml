@@ -36,7 +36,25 @@ services:
       - namenode
     # volumes:
       # - datanode2_data:/tmp/hadoop-hadoop/dfs/data
+  datanode3:
+      image: apache/hadoop:3
+      container_name: datanode3
+      hostname: datanode3
+      command: ["hdfs", "datanode"]
+      env_file:
+        - ./config
+      depends_on:
+        - namenode
 
+  datanode4:
+      image: apache/hadoop:3
+      container_name: datanode4
+      hostname: datanode4
+      command: ["hdfs", "datanode"]
+      env_file:
+        - ./config
+      depends_on:
+        - namenode
 # volumes:
 #   namenode_data:
 #   datanode1_data:
