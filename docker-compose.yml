@@ -1,4 +1,16 @@
 services:
+  init-volumes:
+      image: apache/hadoop:3
+      user: root
+      entrypoint: ["chown", "hadoop"]
+      command: ["/volumes/namenode", "/volumes/datanode1" ,"/volumes/datanode2", "/volumes/datanode3", "/volumes/datanode4"]
+      volumes:
+        - namenode_data:/volumes/namenode
+        - datanode1_data:/volumes/datanode1
+        - datanode2_data:/volumes/datanode2
+        - datanode3_data:/volumes/datanode3
+        - datanode4_data:/volumes/datanode4
+
   namenode:
     image: apache/hadoop:3
     container_name: namenode
@@ -9,9 +21,13 @@ services:
     env_file:
       - ./config
     environment:
-      ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
-    # volumes:
-    #   - namenode_data:/tmp/hadoop-hadoop/dfs/name
+      ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name/current"
+    depends_on:
+          init-volumes:
+            condition: service_completed_successfully
+    volumes:
+      - namenode_data:/tmp/hadoop-hadoop/dfs/name
+      - ./data:/local_data:ro
 
   datanode1:
     image: apache/hadoop:3
@@ -22,8 +38,8 @@ services:
       - ./config
     depends_on:
       - namenode
-    # volumes:
-    #   - datanode1_data:/tmp/hadoop-hadoop/dfs/data
+    volumes:
+      - datanode1_data:/tmp/hadoop-hadoop/dfs/data
 
   datanode2:
     image: apache/hadoop:3
@@ -34,8 +50,9 @@ services:
       - ./config
     depends_on:
       - namenode
-    # volumes:
-      # - datanode2_data:/tmp/hadoop-hadoop/dfs/data
+    volumes:
+      - datanode2_data:/tmp/hadoop-hadoop/dfs/data
+
   datanode3:
       image: apache/hadoop:3
       container_name: datanode3
@@ -45,6 +62,8 @@ services:
         - ./config
       depends_on:
         - namenode
+      volumes:
+        - datanode3_data:/tmp/hadoop-hadoop/dfs/data
 
   datanode4:
       image: apache/hadoop:3
@@ -55,10 +74,9 @@ services:
         - ./config
       depends_on:
         - namenode
-# volumes:
-#   namenode_data:
-#   datanode1_data:
-#   datanode2_data:
+      volumes:
+        - datanode4_data:/tmp/hadoop-hadoop/dfs/data
+
   spark-master:
     image: apache/spark:3.5.3
     container_name: spark-master
@@ -89,3 +107,10 @@ services:
     environment:
       SPARK_WORKER_CORES: 2
       SPARK_WORKER_MEMORY: 1G
+
+volumes:
+  namenode_data:
+  datanode1_data:
+  datanode2_data:
+  datanode3_data:
+  datanode4_data:
